@@ -10,12 +10,18 @@
     <string name="access_button_grant">Grant access</string>
     <string name="access_button_change">Open settings</string>
 
-    <string name="notes">To notice the shutdown, the app keeps a small background service running. On Android 12 and earlier it shows a silent notification, which you can hide from the app\'s notification settings.\n\nSome phones never play a startup sound; on those, this app has nothing to do.</string>
+    <string name="notification_title_section">Notification</string>
+    <string name="notification_shown">Shown. A silent notification tells you the startup sound will be muted at the next restart.</string>
+    <string name="notification_hidden">Notifications are blocked. The app still works, but you won\'t see that it is active.</string>
+    <string name="notification_off">Hidden while muting is turned off.</string>
+    <string name="notification_button">Allow notifications</string>
+
+    <string name="notes">To notice the shutdown, the app keeps a small service running while muting is on. Android only tells running apps that the phone is shutting down.\n\nSome phones never play a startup sound; on those, this app has nothing to do.</string>
 
     <string name="privacy_policy">Privacy policy</string>
 
     <string name="channel_name">Startup sound protection</string>
-    <string name="channel_description">Shown while the app is watching for shutdown. You can turn this off; the app keeps working.</string>
+    <string name="channel_description">Shown while the app is ready to mute the startup sound at the next restart.</string>
     <string name="notification_title">Startup sound will be muted</string>
     <string name="notification_text">Your ringer mode is restored after restart</string>
 </resources>

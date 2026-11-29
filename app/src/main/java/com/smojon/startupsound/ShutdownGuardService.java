@@ -21,7 +21,10 @@ import android.os.IBinder;
  */
 public class ShutdownGuardService extends Service {
 
-    private static final String CHANNEL_ID = "shutdown_guard";
+    // Version 2 used "shutdown_guard" at IMPORTANCE_MIN; a channel's importance can't be raised
+    // once created, so the visible channel gets a new id and the old one is deleted.
+    private static final String CHANNEL_ID = "shutdown_guard_visible";
+    private static final String OLD_CHANNEL_ID = "shutdown_guard";
     private static final int NOTIFICATION_ID = 1;
 
     private BroadcastReceiver shutdownReceiver;
@@ -88,8 +91,10 @@ public class ShutdownGuardService extends Service {
 
     private Notification buildNotification() {
         NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.deleteNotificationChannel(OLD_CHANNEL_ID);
+        // LOW: visible in the shade and status bar, but silent.
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                getString(R.string.channel_name), NotificationManager.IMPORTANCE_MIN);
+                getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW);
         channel.setDescription(getString(R.string.channel_description));
         channel.setShowBadge(false);
         nm.createNotificationChannel(channel);

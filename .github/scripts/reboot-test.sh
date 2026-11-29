@@ -70,10 +70,27 @@ check_after_boot() {
 
 step "Install and launch"
 wait_for_boot
-adb install -r "$APK" || fail "install failed"
+adb install -r -g "$APK" || fail "install failed" # -g pre-grants notification permission
 adb shell am start -W -n "$PKG/.StartupSoundViewActivity" || fail "could not start activity"
 sleep 5
 service_running || fail "ShutdownGuardService not running after launching the app"
+adb shell dumpsys notification --noredact | grep -q "pkg=$PKG" \
+  || fail "the service notification is not posted"
+echo "service notification posted"
+
+# Store-listing screenshots (English, then French via per-app locale on Android 13+).
+adb exec-out screencap -p > "$OUT/screenshot-en.png"
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
+  adb shell cmd locale set-app-locales "$PKG" --locales fr-FR
+  sleep 2
+  adb shell am start -W -n "$PKG/.StartupSoundViewActivity" >/dev/null
+  sleep 3
+  adb exec-out screencap -p > "$OUT/screenshot-fr.png"
+  adb shell cmd locale set-app-locales "$PKG" --locales ""
+  adb shell am start -W -n "$PKG/.StartupSoundViewActivity" >/dev/null
+  sleep 3
+  service_running || fail "ShutdownGuardService not running after relaunch"
+fi
 [ "$(ringer)" = "2" ] || fail "emulator ringer mode is $(ringer), expected 2 (normal)"
 adb shell dumpsys activity services "$PKG" | grep -E "ServiceRecord|isForeground" | tee "$OUT/service.txt"
 

@@ -10,12 +10,18 @@
     <string name="access_button_grant">Accorder l\'accès</string>
     <string name="access_button_change">Ouvrir les paramètres</string>
 
-    <string name="notes">Pour détecter l\'extinction, l\'application garde un petit service actif en arrière-plan. Sur Android 12 et antérieur, il affiche une notification silencieuse que vous pouvez masquer dans les paramètres de notification de l\'application.\n\nCertains téléphones n\'ont aucun son de démarrage ; sur ceux-ci, l\'application n\'a rien à faire.</string>
+    <string name="notification_title_section">Notification</string>
+    <string name="notification_shown">Affichée. Une notification silencieuse indique que le son de démarrage sera coupé au prochain redémarrage.</string>
+    <string name="notification_hidden">Les notifications sont bloquées. L\'application fonctionne quand même, mais vous ne voyez pas qu\'elle est active.</string>
+    <string name="notification_off">Masquée tant que la fonction est désactivée.</string>
+    <string name="notification_button">Autoriser les notifications</string>
+
+    <string name="notes">Pour détecter l\'extinction, l\'application garde un petit service actif tant que la fonction est activée. Android ne prévient que les applications en cours d\'exécution lorsque le téléphone s\'éteint.\n\nCertains téléphones n\'ont aucun son de démarrage ; sur ceux-ci, l\'application n\'a rien à faire.</string>
 
     <string name="privacy_policy">Règles de confidentialité</string>
 
     <string name="channel_name">Protection du son de démarrage</string>
-    <string name="channel_description">Affichée pendant que l\'application surveille l\'extinction. Vous pouvez la désactiver ; l\'application continue de fonctionner.</string>
+    <string name="channel_description">Affichée tant que l\'application est prête à couper le son de démarrage au prochain redémarrage.</string>
     <string name="notification_title">Le son de démarrage sera coupé</string>
     <string name="notification_text">Votre mode de sonnerie est rétabli après le redémarrage</string>
 </resources>
