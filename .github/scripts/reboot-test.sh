@@ -61,9 +61,14 @@ expect_no_early_restore() { # name
     || fail "ringer was restored before the device restarted ($1)"
 }
 
+# Do Not Disturb: 0 = off. Switching to silent can turn it on (seen on a Pixel 9 Pro).
+zen() { adb shell settings get global zen_mode | tr -d '\r'; }
+
 check_after_boot() {
   local r; r=$(ringer)
   [ "$r" = "2" ] || fail "ringer mode after boot is $r, expected 2 (normal)"
+  local z; z=$(zen)
+  [ "$z" = "0" ] || fail "Do Not Disturb is still on after boot (zen_mode=$z)"
   service_running || fail "ShutdownGuardService was not restarted after boot"
   echo "ringer restored to normal, service running"
 }
@@ -96,6 +101,7 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
   service_running || fail "ShutdownGuardService not running after relaunch"
 fi
 [ "$(ringer)" = "2" ] || fail "emulator ringer mode is $(ringer), expected 2 (normal)"
+[ "$(zen)" = "0" ] || fail "Do Not Disturb is already on before the test (zen_mode=$(zen))"
 adb shell dumpsys activity services "$PKG" | grep -E "ServiceRecord|isForeground" | tee "$OUT/service.txt"
 
 step "Reboot 1: no Do Not Disturb access -> expect vibrate at shutdown"

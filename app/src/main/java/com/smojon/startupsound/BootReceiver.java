@@ -12,9 +12,10 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         Log.i("StartupSound", "Received " + action);
-        if (Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
-                || Intent.ACTION_BOOT_COMPLETED.equals(action)) {
-            RingerState.restoreAfterBoot(context);
+        if (Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
+            RingerState.restoreAfterBoot(context, false);
+        } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            RingerState.restoreAfterBoot(context, true);
         }
         if (RingerState.isEnabled(context)) {
             try {

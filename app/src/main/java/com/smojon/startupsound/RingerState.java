@@ -25,6 +25,7 @@ final class RingerState {
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_RESTORE_PENDING = "restore_pending";
     private static final String KEY_SAVED_MODE = "saved_mode";
+    private static final String KEY_SAVED_FILTER = "saved_interruption_filter";
     private static final String KEY_SAVED_BOOT_COUNT = "saved_boot_count";
     private static final String KEY_SAVED_UPTIME = "saved_uptime";
 
@@ -57,8 +58,11 @@ final class RingerState {
     static void silenceForShutdown(Context context) {
         AudioManager audio = context.getSystemService(AudioManager.class);
         int current = audio.getRingerMode();
+        // Switching to silent can also turn on Do Not Disturb (seen on Pixel), so save it too.
+        int filter = interruptionFilter(context);
         prefs(context).edit()
                 .putInt(KEY_SAVED_MODE, current)
+                .putInt(KEY_SAVED_FILTER, filter)
                 .putInt(KEY_SAVED_BOOT_COUNT, bootCount(context))
                 .putLong(KEY_SAVED_UPTIME, SystemClock.elapsedRealtime())
                 .putBoolean(KEY_RESTORE_PENDING, true)
@@ -68,7 +72,8 @@ final class RingerState {
         }
         try {
             audio.setRingerMode(AudioManager.RINGER_MODE_SILENT);
-            Log.i(TAG, "Shutdown: ringer " + current + " -> silent");
+            Log.i(TAG, "Shutdown: ringer " + current + " -> silent (DND filter was " + filter
+                    + ", now " + interruptionFilter(context) + ")");
         } catch (SecurityException noPolicyAccess) {
             // Without Do Not Disturb access, vibrate is the quietest mode we may set.
             if (current != AudioManager.RINGER_MODE_VIBRATE) {
@@ -82,8 +87,14 @@ final class RingerState {
         }
     }
 
-    /** Called at boot: puts back the ringer mode saved at shutdown, if any. */
-    static void restoreAfterBoot(Context context) {
+    /**
+     * Called at boot: puts back the Do Not Disturb state and ringer mode saved at shutdown.
+     *
+     * @param last false at LOCKED_BOOT_COMPLETED (early, best effort), true at BOOT_COMPLETED
+     *     (after unlock, when per-user Do Not Disturb settings are loaded); the saved state is
+     *     kept until the last attempt.
+     */
+    static void restoreAfterBoot(Context context, boolean last) {
         SharedPreferences prefs = prefs(context);
         if (!prefs.getBoolean(KEY_RESTORE_PENDING, false)) {
             return;
@@ -94,17 +105,42 @@ final class RingerState {
             Log.i(TAG, "Boot broadcast before the device restarted: restore postponed");
             return;
         }
-        int saved = prefs.getInt(KEY_SAVED_MODE, AudioManager.RINGER_MODE_NORMAL);
+        int savedMode = prefs.getInt(KEY_SAVED_MODE, AudioManager.RINGER_MODE_NORMAL);
+        int savedFilter = prefs.getInt(KEY_SAVED_FILTER,
+                NotificationManager.INTERRUPTION_FILTER_UNKNOWN);
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
         AudioManager audio = context.getSystemService(AudioManager.class);
-        try {
-            if (audio.getRingerMode() != saved) {
-                audio.setRingerMode(saved);
+
+        // Do Not Disturb first: while it is on, the ringer stays muted whatever its mode.
+        if (savedFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                && hasPolicyAccess(context)
+                && nm.getCurrentInterruptionFilter() != savedFilter) {
+            try {
+                nm.setInterruptionFilter(savedFilter);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Boot: could not restore DND filter " + savedFilter, e);
             }
-            Log.i(TAG, "Boot: ringer restored to " + saved);
-        } catch (SecurityException e) {
-            Log.w(TAG, "Boot: could not restore ringer mode " + saved, e);
         }
-        prefs.edit().putBoolean(KEY_RESTORE_PENDING, false).commit();
+        try {
+            if (audio.getRingerMode() != savedMode) {
+                audio.setRingerMode(savedMode);
+            }
+        } catch (SecurityException e) {
+            Log.w(TAG, "Boot: could not restore ringer mode " + savedMode, e);
+        }
+        Log.i(TAG, "Boot: ringer restored to " + savedMode + " (now " + audio.getRingerMode()
+                + "), DND filter " + savedFilter + " (now " + interruptionFilter(context) + ")"
+                + (last ? "" : ", will check again after unlock"));
+        if (last) {
+            prefs.edit().putBoolean(KEY_RESTORE_PENDING, false).commit();
+        }
+    }
+
+    /** Current Do Not Disturb filter (1 = off), or INTERRUPTION_FILTER_UNKNOWN. */
+    private static int interruptionFilter(Context context) {
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        return nm == null ? NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                : nm.getCurrentInterruptionFilter();
     }
 
     /** Number of boots since factory reset, or -1 if the system does not expose it. */
