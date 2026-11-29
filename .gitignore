@@ -1,0 +1,22 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing secrets - never commit
+keystore.properties
+*.keystore
+*.jks
+
+# Signing key and the 2011 APK (kept locally only)
+/signing/
+/Legacy/
+*.apk
+*.aab
+
+.DS_Store

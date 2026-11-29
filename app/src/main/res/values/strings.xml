@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">No Startup Sound</string>
+    <string name="intro">Silences your phone just before it shuts down or restarts, so it starts up without its startup sound. Your ringer mode is put back as it was once the phone has booted.</string>
+    <string name="enabled_title">Mute the startup sound</string>
+
+    <string name="access_title">Do Not Disturb access</string>
+    <string name="access_granted">Granted. The phone will be switched to silent before shutting down.</string>
+    <string name="access_missing">Not granted. Android only lets the app switch to vibrate, which may not mute the startup sound on every phone. Grant access to switch to silent.</string>
+    <string name="access_button_grant">Grant access</string>
+    <string name="access_button_change">Open settings</string>
+
+    <string name="notes">To notice the shutdown, the app keeps a small background service running. On Android 12 and earlier it shows a silent notification, which you can hide from the app\'s notification settings.\n\nSome phones never play a startup sound; on those, this app has nothing to do.</string>
+
+    <string name="channel_name">Startup sound protection</string>
+    <string name="channel_description">Shown while the app is watching for shutdown. You can turn this off; the app keeps working.</string>
+    <string name="notification_title">Startup sound will be muted</string>
+    <string name="notification_text">Your ringer mode is restored after restart</string>
+</resources>

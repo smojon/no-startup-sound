@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">No Startup Sound</string>
+    <string name="intro">Met votre téléphone en silencieux juste avant qu\'il s\'éteigne ou redémarre, pour qu\'il démarre sans son de démarrage. Votre mode de sonnerie est rétabli une fois le téléphone démarré.</string>
+    <string name="enabled_title">Couper le son de démarrage</string>
+
+    <string name="access_title">Accès « Ne pas déranger »</string>
+    <string name="access_granted">Accordé. Le téléphone passera en silencieux avant de s\'éteindre.</string>
+    <string name="access_missing">Non accordé. Android permet seulement de passer en vibreur, ce qui ne coupe pas forcément le son de démarrage sur tous les téléphones. Accordez l\'accès pour passer en silencieux.</string>
+    <string name="access_button_grant">Accorder l\'accès</string>
+    <string name="access_button_change">Ouvrir les paramètres</string>
+
+    <string name="notes">Pour détecter l\'extinction, l\'application garde un petit service actif en arrière-plan. Sur Android 12 et antérieur, il affiche une notification silencieuse que vous pouvez masquer dans les paramètres de notification de l\'application.\n\nCertains téléphones n\'ont aucun son de démarrage ; sur ceux-ci, l\'application n\'a rien à faire.</string>
+
+    <string name="channel_name">Protection du son de démarrage</string>
+    <string name="channel_description">Affichée pendant que l\'application surveille l\'extinction. Vous pouvez la désactiver ; l\'application continue de fonctionner.</string>
+    <string name="notification_title">Le son de démarrage sera coupé</string>
+    <string name="notification_text">Votre mode de sonnerie est rétabli après le redémarrage</string>
+</resources>
