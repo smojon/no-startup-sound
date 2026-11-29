@@ -5,6 +5,8 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 
 /**
@@ -23,6 +25,8 @@ final class RingerState {
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_RESTORE_PENDING = "restore_pending";
     private static final String KEY_SAVED_MODE = "saved_mode";
+    private static final String KEY_SAVED_BOOT_COUNT = "saved_boot_count";
+    private static final String KEY_SAVED_UPTIME = "saved_uptime";
 
     private RingerState() {
     }
@@ -55,6 +59,8 @@ final class RingerState {
         int current = audio.getRingerMode();
         prefs(context).edit()
                 .putInt(KEY_SAVED_MODE, current)
+                .putInt(KEY_SAVED_BOOT_COUNT, bootCount(context))
+                .putLong(KEY_SAVED_UPTIME, SystemClock.elapsedRealtime())
                 .putBoolean(KEY_RESTORE_PENDING, true)
                 .commit();
         if (current == AudioManager.RINGER_MODE_SILENT) {
@@ -82,6 +88,12 @@ final class RingerState {
         if (!prefs.getBoolean(KEY_RESTORE_PENDING, false)) {
             return;
         }
+        if (!rebootedSinceShutdown(prefs, context)) {
+            // A boot broadcast arrived while the device is still shutting down (seen on
+            // Android 16). Restoring now would bring the startup sound back.
+            Log.i(TAG, "Boot broadcast before the device restarted: restore postponed");
+            return;
+        }
         int saved = prefs.getInt(KEY_SAVED_MODE, AudioManager.RINGER_MODE_NORMAL);
         AudioManager audio = context.getSystemService(AudioManager.class);
         try {
@@ -93,5 +105,21 @@ final class RingerState {
             Log.w(TAG, "Boot: could not restore ringer mode " + saved, e);
         }
         prefs.edit().putBoolean(KEY_RESTORE_PENDING, false).commit();
+    }
+
+    /** Number of boots since factory reset, or -1 if the system does not expose it. */
+    private static int bootCount(Context context) {
+        return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+    }
+
+    /** True if the device has really restarted since the ringer was saved at shutdown. */
+    private static boolean rebootedSinceShutdown(SharedPreferences prefs, Context context) {
+        int savedBootCount = prefs.getInt(KEY_SAVED_BOOT_COUNT, -1);
+        int bootCount = bootCount(context);
+        if (savedBootCount >= 0 && bootCount >= 0) {
+            return bootCount != savedBootCount;
+        }
+        // Fallback: uptime restarts from zero on every boot.
+        return SystemClock.elapsedRealtime() < prefs.getLong(KEY_SAVED_UPTIME, Long.MAX_VALUE);
     }
 }

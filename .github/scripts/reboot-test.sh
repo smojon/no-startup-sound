@@ -36,21 +36,29 @@ service_running() {
 reboot_and_capture() {
   local name=$1
   adb logcat -c
-  adb logcat -v time -s StartupSound:V > "$OUT/$name-shutdown.log" 2>&1 &
+  adb logcat -v time > "$OUT/$name-shutdown-full.log" 2>&1 &
   local logcat_pid=$!
   sleep 2
   adb shell svc power reboot || true
   timeout 180 adb wait-for-disconnect || echo "(no disconnect seen)"
-  wait_for_boot
   kill "$logcat_pid" 2>/dev/null || true
+  wait_for_boot
   sleep 15 # let LOCKED_BOOT_COMPLETED / BOOT_COMPLETED receivers run
-  adb logcat -d -v time -s StartupSound:V > "$OUT/$name-boot.log"
+  adb logcat -d -v time > "$OUT/$name-boot-full.log"
+  grep "StartupSound" "$OUT/$name-shutdown-full.log" > "$OUT/$name-shutdown.log" || true
+  grep "StartupSound" "$OUT/$name-boot-full.log" > "$OUT/$name-boot.log" || true
   echo "--- shutdown log"; cat "$OUT/$name-shutdown.log"
   echo "--- boot log"; cat "$OUT/$name-boot.log"
 }
 
 expect_line() { # file, text
   grep -qF "$2" "$1" || fail "expected '$2' in $(basename "$1")"
+}
+
+# Restoring the ringer while still shutting down would bring the startup sound back.
+expect_no_early_restore() { # name
+  ! grep -qF "Boot: ringer restored" "$OUT/$1-shutdown.log" \
+    || fail "ringer was restored before the device restarted ($1)"
 }
 
 check_after_boot() {
@@ -73,6 +81,7 @@ step "Reboot 1: no Do Not Disturb access -> expect vibrate at shutdown"
 adb shell cmd notification disallow_dnd "$PKG" >/dev/null 2>&1 || true
 reboot_and_capture no-dnd
 expect_line "$OUT/no-dnd-shutdown.log" "Shutdown: ringer 2 -> vibrate (no DND access)"
+expect_no_early_restore no-dnd
 expect_line "$OUT/no-dnd-boot.log" "Boot: ringer restored to 2"
 check_after_boot
 
@@ -80,6 +89,7 @@ step "Reboot 2: with Do Not Disturb access -> expect silent at shutdown"
 adb shell cmd notification allow_dnd "$PKG" || fail "could not grant DND access"
 reboot_and_capture with-dnd
 expect_line "$OUT/with-dnd-shutdown.log" "Shutdown: ringer 2 -> silent"
+expect_no_early_restore with-dnd
 expect_line "$OUT/with-dnd-boot.log" "Boot: ringer restored to 2"
 check_after_boot
 
