@@ -103,14 +103,18 @@ public class ShutdownGuardService extends Service {
                 new Intent(this, StartupSoundViewActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
-        return new Notification.Builder(this, CHANNEL_ID)
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_mute)
                 .setContentTitle(getString(R.string.notification_title))
                 .setContentText(getString(R.string.notification_text))
                 .setContentIntent(openApp)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setOngoing(true)
-                .setShowWhen(false)
-                .build();
+                .setShowWhen(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android 12+ otherwise delays foreground service notifications by up to 10 s.
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
+        return builder.build();
     }
 }

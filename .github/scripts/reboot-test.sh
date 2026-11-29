@@ -74,8 +74,12 @@ adb install -r -g "$APK" || fail "install failed" # -g pre-grants notification p
 adb shell am start -W -n "$PKG/.StartupSoundViewActivity" || fail "could not start activity"
 sleep 5
 service_running || fail "ShutdownGuardService not running after launching the app"
-adb shell dumpsys notification --noredact | grep -q "pkg=$PKG" \
-  || fail "the service notification is not posted"
+notification_posted() { adb shell dumpsys notification --noredact | grep -q "pkg=$PKG"; }
+for _ in $(seq 1 10); do notification_posted && break; sleep 2; done
+if ! notification_posted; then
+  adb shell dumpsys notification --noredact > "$OUT/dumpsys-notification.txt"
+  fail "the service notification is not posted"
+fi
 echo "service notification posted"
 
 # Store-listing screenshots (English, then French via per-app locale on Android 13+).
