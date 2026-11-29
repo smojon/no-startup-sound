@@ -12,6 +12,8 @@
 
     <string name="notes">Pour détecter l\'extinction, l\'application garde un petit service actif en arrière-plan. Sur Android 12 et antérieur, il affiche une notification silencieuse que vous pouvez masquer dans les paramètres de notification de l\'application.\n\nCertains téléphones n\'ont aucun son de démarrage ; sur ceux-ci, l\'application n\'a rien à faire.</string>
 
+    <string name="privacy_policy">Règles de confidentialité</string>
+
     <string name="channel_name">Protection du son de démarrage</string>
     <string name="channel_description">Affichée pendant que l\'application surveille l\'extinction. Vous pouvez la désactiver ; l\'application continue de fonctionner.</string>
     <string name="notification_title">Le son de démarrage sera coupé</string>

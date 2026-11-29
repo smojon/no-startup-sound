@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -12,9 +13,13 @@ import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /** Settings screen: enable/disable, and guide the user to grant Do Not Disturb access. */
 public class StartupSoundViewActivity extends Activity {
+
+    private static final String PRIVACY_POLICY_URL =
+            "https://smojon.github.io/no-startup-sound/privacy-policy";
 
     private Switch enabledSwitch;
     private TextView accessStatus;
@@ -42,6 +47,7 @@ public class StartupSoundViewActivity extends Activity {
             }
         });
         accessButton.setOnClickListener(v -> openPolicyAccessSettings());
+        findViewById(R.id.privacy_button).setOnClickListener(v -> openPrivacyPolicy());
     }
 
     @Override
@@ -62,6 +68,14 @@ public class StartupSoundViewActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
         } catch (ActivityNotFoundException e) {
             startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
+    }
+
+    private void openPrivacyPolicy() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, PRIVACY_POLICY_URL, Toast.LENGTH_LONG).show();
         }
     }
 

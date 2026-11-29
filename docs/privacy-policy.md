@@ -16,6 +16,7 @@ data.
 
 ## Contact
 
-Questions about this policy: open an issue on the app's GitHub project page.
+Questions about this policy: open an issue on the app's
+[GitHub project page](https://github.com/smojon/no-startup-sound/issues).
 
 If this policy changes, the new version will be published at this address.

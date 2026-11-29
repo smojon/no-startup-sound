@@ -60,5 +60,13 @@
             android:layout_marginTop="32dp"
             android:text="@string/notes"
             android:textAppearance="@android:style/TextAppearance.Material.Caption" />
+
+        <Button
+            android:id="@+id/privacy_button"
+            style="@android:style/Widget.Material.Button.Borderless.Colored"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/privacy_policy" />
     </LinearLayout>
 </ScrollView>
